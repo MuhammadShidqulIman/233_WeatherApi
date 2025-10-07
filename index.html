@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Cuaca</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+        integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .box {
+            background: white;
+            padding: 25px 35px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 320px;
+        }
+        input {
+            padding: 8px;
+            width: 150px;
+        }
+        button {
+            padding: 8px 15px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0b7dda;
+        }
+        hr {
+            margin: 10px 0;
+        }
+        p {
+            margin: 6px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h3>Lokasi</h3>
+        <input type="text" id="inputLokasi" placeholder="Masukkan lokasi (contoh: Jakarta)">
+        <button id="btnGet">GET</button>
+        <hr>
+        <p>Cuaca: <span id="cuaca">-</span></p>
+        <p>Suhu: <span id="suhu">-</span> °C</p>
+        <p>Kelembapan: <span id="kelembapan">-</span>%</p>
+        <p>Negara: <span id="negara">-</span></p>
+        <p>Provinsi: <span id="provinsi">-</span></p>
+        <p>Kota/Kecamatan: <span id="kecamatan">-</span></p>
+        <p>Longitude: <span id="longitude">-</span></p>
+        <p>Latitude: <span id="latitude">-</span></p>
+    </div>
+
+    <script>
+        $("#btnGet").click(function(){
+            let lokasi = $("#inputLokasi").val().trim();
+            if(lokasi === ""){
+                alert("Masukkan nama lokasi terlebih dahulu!");
+                return;
+            }
+
+            // 🔹 URL API sekarang dinamis (menggunakan lokasi dari input)
+            const urlapi = `https://api.weatherapi.com/v1/current.json?key=b279600fdb7c4e129fc20928250710&q=${encodeURIComponent(lokasi)}&aqi=no`;
+
+            $.ajax({
+                url: urlapi,
+                method: "GET",
+                success: function(data){
+                    console.log(data);
+                    $("#cuaca").text(data.current.condition.text);
+                    $("#suhu").text(data.current.temp_c);
+                    $("#kelembapan").text(data.current.humidity);
+                    $("#negara").text(data.location.country);
+                    $("#provinsi").text(data.location.region);
+                    $("#kecamatan").text(data.location.name);
+                    $("#longitude").text(data.location.lon);
+                    $("#latitude").text(data.location.lat);
+                },
+                error: function(){
+                    alert("Lokasi tidak ditemukan.");
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
